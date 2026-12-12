@@ -4,7 +4,7 @@ import { DEFAULT_RULES } from "../data";
 import { Markdown } from "../markdown";
 
 export function Rules() {
-  const { data, update } = useData();
+  const { data, update, canEdit } = useData();
   const [editing, setEditing] = useState(false);
   const ta = useRef<HTMLTextAreaElement>(null);
   const set = (v: string) => update((d) => ({ ...d, rules: v }));
@@ -33,13 +33,13 @@ export function Rules() {
         <h1>📜 Règles</h1>
         <div className="head-actions no-print">
           <button className="btn" onClick={() => window.print()}>🖨️ Imprimer</button>
-          <button className={"btn big " + (editing ? "" : "primary")} onClick={() => setEditing(!editing)}>
+          {canEdit && <button className={"btn big " + (editing ? "" : "primary")} onClick={() => setEditing(!editing)}>
             {editing ? "👁️ Voir la lecture" : "✏️ Modifier"}
-          </button>
+          </button>}
         </div>
       </div>
 
-      {editing ? (
+      {editing && canEdit ? (
         <div className="rules-edit">
           <div className="rules-toolbar no-print">
             <button className="btn" onClick={() => prefix("# ")}>Titre</button>

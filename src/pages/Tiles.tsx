@@ -6,7 +6,7 @@ import { TileView } from "../cardviews";
 import { Field, ImageField, Modal } from "../ui";
 
 export function Tiles() {
-  const { data, update } = useData();
+  const { data, update, canEdit } = useData();
   const [tab, setTab] = useState<"list" | "board">("list");
   const [edit, setEdit] = useState<{ index: number; tile: Tile } | null>(null);
   const [n, setN] = useState(2);
@@ -45,11 +45,11 @@ export function Tiles() {
 
       {tab === "list" ? (
         <>
-          <p className="muted">Les 24 tuiles existent déjà : clique sur une tuile pour lui donner un décor, une image et un effet.</p>
+          <p className="muted">{canEdit ? "Les 24 tuiles existent déjà : clique sur une tuile pour lui donner un décor, une image et un effet." : "Les 24 tuiles du jeu. (Connecte-toi pour les modifier.)"}</p>
           <div className="tile-grid">
             {data.tiles.map((t, i) => (
               <div key={t.id} className="tile-slot">
-                <button className="tile-btn" onClick={() => setEdit({ index: i, tile: { ...t } })} aria-label={"Modifier la tuile " + (i + 1)}>
+                <button className="tile-btn" disabled={!canEdit} style={canEdit ? undefined : { cursor: "default" }} onClick={() => setEdit({ index: i, tile: { ...t } })} aria-label={(canEdit ? "Modifier la tuile " : "Tuile ") + (i + 1)}>
                   <TileView tile={t} index={i} />
                 </button>
               </div>
@@ -58,7 +58,7 @@ export function Tiles() {
         </>
       ) : (
         <>
-          <p className="muted">Simule le rétrécissement du terrain : clique sur une tuile pour la retirer (ou la remettre).</p>
+          <p className="muted">Simule le rétrécissement du terrain : clique sur une tuile pour la retirer (ou la remettre).{canEdit ? "" : " (En lecture seule, cette simulation n'est pas enregistrée.)"}</p>
           <div className="toolbar board-tools">
             <div className="board-count"><b>{remaining}</b> / {data.tiles.length} tuiles restantes</div>
             <div className="board-actions">

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { TYPES, TYPE_KEYS } from "./types";
 import type { WeaponType } from "./types";
 import { fileToDataUrl } from "./image";
+import { useData } from "./store";
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
@@ -54,10 +55,11 @@ export function ImageField({ label = "Image", value, onChange }: { label?: strin
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const { uploadImage } = useData();
   const pick = async (f?: File | null) => {
     if (!f) return;
     setBusy(true); setErr("");
-    try { onChange(await fileToDataUrl(f)); } catch (e) { setErr(e instanceof Error ? e.message : "Erreur"); }
+    try { onChange(await uploadImage(await fileToDataUrl(f))); } catch (e) { setErr(e instanceof Error ? e.message : "Erreur"); }
     setBusy(false);
     if (ref.current) ref.current.value = "";
   };
@@ -74,7 +76,7 @@ export function ImageField({ label = "Image", value, onChange }: { label?: strin
           <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
         </div>
       </div>
-      <span className="field-hint">Photo ou image de ton ordinateur / téléphone. Elle est réduite automatiquement.</span>
+      <span className="field-hint">Photo ou image de ton ordinateur / téléphone. Elle est réduite puis enregistrée sur le serveur.</span>
       {err && <span className="field-err">{err}</span>}
     </div>
   );

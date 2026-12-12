@@ -245,3 +245,14 @@ input[type=color] { width: 42px; height: 34px; border: 0; background: none; padd
 @media (max-width: 560px) {
   .board-cell { font-size: min(2.4vw, 10px); }
 }
+
+.status { font-size: .85rem; font-weight: 700; padding: 6px 10px; border-radius: 99px; white-space: nowrap; align-self: center; border: 1px solid var(--line); }
+.status.ok { color: #8ff0b0; background: #12301f; border-color: #1f5a38; }
+.status.saving { color: #ffd98a; background: #33280f; border-color: #6a5420; }
+.status.error { color: #ffb3bd; background: #4a1420; border-color: #8a2b3f; }
+.status.ro { color: var(--muted); background: var(--panel); }
+.migrate { background: #1b2a4a; color: #cfe0ff; text-align: center; padding: 10px 14px; display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; border-top: 1px solid #2f4a80; font-weight: 600; }
+.tile-btn:disabled { color: inherit; }
+.tile-btn:disabled:hover { transform: none; }
+.data-actions { flex-wrap: wrap; align-items: center; }
+@media (max-width: 700px) { .data-actions { flex: 1 1 100%; margin-left: 0; } }

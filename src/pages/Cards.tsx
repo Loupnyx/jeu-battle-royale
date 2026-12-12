@@ -9,7 +9,7 @@ import { Empty, Field, ImageField, Modal, NumberField, TypeMulti, TypePicker } f
 type Edit = { kind: "off"; card: OffCard; isNew: boolean } | { kind: "def"; card: DefCard; isNew: boolean };
 
 export function Cards() {
-  const { data, update } = useData();
+  const { data, update, canEdit } = useData();
   const [tab, setTab] = useState<"off" | "def">("off");
   const [filter, setFilter] = useState<WeaponType | "all">("all");
   const [q, setQ] = useState("");
@@ -53,9 +53,9 @@ export function Cards() {
     <div className="page">
       <div className="page-head">
         <h1>🃏 Cartes</h1>
-        <button className="btn primary big" onClick={() => setEdit(tab === "off" ? { kind: "off", card: newOff(), isNew: true } : { kind: "def", card: newDef(), isNew: true })}>
+        {canEdit && <button className="btn primary big" onClick={() => setEdit(tab === "off" ? { kind: "off", card: newOff(), isNew: true } : { kind: "def", card: newDef(), isNew: true })}>
           ＋ Nouvelle carte {tab === "off" ? "offensive" : "défensive"}
-        </button>
+        </button>}
       </div>
 
       <div className="tabs">
@@ -77,7 +77,7 @@ export function Cards() {
 
       {total === 0 ? (
         <Empty icon={tab === "off" ? "⚔️" : "🛡️"} title={"Aucune carte " + (tab === "off" ? "offensive" : "défensive") + " pour l'instant"}>
-          <p>Clique sur « Nouvelle carte » pour créer la première.</p>
+          <p>{canEdit ? "Clique sur « Nouvelle carte » pour créer la première." : "Rien à voir pour l'instant."}</p>
         </Empty>
       ) : list.length === 0 ? (
         <Empty icon="🔍" title="Aucune carte ne correspond à ce filtre" />
@@ -87,21 +87,21 @@ export function Cards() {
             ? offs.map((c) => (
                 <div key={c.id} className="card-slot">
                   <OffCardView card={c} />
-                  <div className="slot-actions">
+                  {canEdit && <div className="slot-actions">
                     <button className="btn" onClick={() => setEdit({ kind: "off", card: { ...c }, isNew: false })}>✏️ Modifier</button>
                     <button className="btn" onClick={() => dup("off", c.id)}>📑 Dupliquer</button>
                     <button className="btn danger" onClick={() => del("off", c.id, c.name)}>🗑️</button>
-                  </div>
+                  </div>}
                 </div>
               ))
             : defs.map((c) => (
                 <div key={c.id} className="card-slot">
                   <DefCardView card={c} />
-                  <div className="slot-actions">
+                  {canEdit && <div className="slot-actions">
                     <button className="btn" onClick={() => setEdit({ kind: "def", card: { ...c, blocks: [...c.blocks] }, isNew: false })}>✏️ Modifier</button>
                     <button className="btn" onClick={() => dup("def", c.id)}>📑 Dupliquer</button>
                     <button className="btn danger" onClick={() => del("def", c.id, c.name)}>🗑️</button>
-                  </div>
+                  </div>}
                 </div>
               ))}
         </div>

@@ -2,7 +2,7 @@ import { useData } from "../store";
 import { sampleCards } from "../data";
 
 export function Home() {
-  const { data, update, sizeKo, resetAll } = useData();
+  const { data, update, sizeKo, resetAll, canEdit } = useData();
   const filledTiles = data.tiles.filter((t) => t.decor.trim()).length;
   const sections = [
     { to: "#/cartes", icon: "🃏", title: "Cartes", text: "Crée tes cartes offensives et défensives avec un aperçu en direct.", count: data.offCards.length + data.defCards.length + " carte(s)" },
@@ -16,11 +16,11 @@ export function Home() {
     <div className="page">
       <section className="hero-banner">
         <div className="hb-kicker">⚔️ Atelier de création</div>
-        <input className="title-input" value={data.title} aria-label="Titre du jeu"
+        <input className="title-input" value={data.title} aria-label="Titre du jeu" readOnly={!canEdit}
           onChange={(e) => update((d) => ({ ...d, title: e.target.value }))} />
-        <textarea className="summary-input" rows={3} value={data.summary} aria-label="Résumé du jeu"
+        <textarea className="summary-input" rows={3} value={data.summary} aria-label="Résumé du jeu" readOnly={!canEdit}
           onChange={(e) => update((d) => ({ ...d, summary: e.target.value }))} />
-        <div className="hb-hint">✏️ Le titre et le résumé sont modifiables directement ici.</div>
+        <div className="hb-hint">{canEdit ? "✏️ Le titre et le résumé sont modifiables directement ici." : "🔒 Lecture seule : clique sur « Se connecter pour modifier » en haut de la page."}</div>
       </section>
 
       <section>
@@ -46,7 +46,7 @@ export function Home() {
           <li><strong>Les règles</strong> : relis le texte déjà écrit et ajuste-le.</li>
           <li><strong>Exporte</strong> ton jeu (bouton en haut) pour en garder une copie.</li>
         </ol>
-        {empty && (
+        {empty && canEdit && (
           <p>
             Envie de voir à quoi ça ressemble ?{" "}
             <button className="btn" onClick={() => update((d) => {
@@ -58,14 +58,17 @@ export function Home() {
       </section>
 
       <section className="panel notice-panel">
-        <h2 className="section-title">💾 Où sont enregistrées mes données ?</h2>
+        <h2 className="section-title">☁️ Où sont enregistrées mes données ?</h2>
         <p>
-          Tout est enregistré <strong>automatiquement dans ton navigateur</strong>, sur cet appareil uniquement.
-          Si tu vides les données du navigateur, changes d'appareil ou de navigateur, tu les perds.
-          <strong> Utilise le bouton « Exporter » régulièrement</strong> pour télécharger une sauvegarde, et « Importer » pour la remettre.
+          Ton jeu (cartes, héros, tuiles, règles et images) est enregistré <strong>sur le serveur</strong> : tu le retrouves depuis n'importe quel appareil.
+          Tout le monde peut le <strong>consulter</strong>, mais seule une personne connectée avec le mot de passe peut le <strong>modifier</strong>.
+          Quand tu es connecté, chaque modification est enregistrée automatiquement.
         </p>
-        <p className="muted">Taille actuelle de ton jeu : environ {sizeKo > 1024 ? (sizeKo / 1024).toFixed(1) + " Mo" : sizeKo + " Ko"} (le navigateur accepte environ 5 Mo).</p>
-        <button className="btn danger" onClick={resetAll}>Tout effacer et recommencer</button>
+        <p>
+          Une copie est gardée dans ce navigateur pour fonctionner hors ligne. Par sécurité, <strong>utilise le bouton « Exporter » de temps en temps</strong> pour télécharger une sauvegarde, et « Importer » pour la remettre.
+        </p>
+        <p className="muted">Taille du cache local : environ {sizeKo > 1024 ? (sizeKo / 1024).toFixed(1) + " Mo" : sizeKo + " Ko"}.</p>
+        {canEdit && <button className="btn danger" onClick={resetAll}>Tout effacer et recommencer</button>}
       </section>
     </div>
   );

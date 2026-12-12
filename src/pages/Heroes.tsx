@@ -6,7 +6,7 @@ import { HeroCardView } from "../cardviews";
 import { Empty, Field, ImageField, Modal, NumberField } from "../ui";
 
 export function Heroes() {
-  const { data, update } = useData();
+  const { data, update, canEdit } = useData();
   const [edit, setEdit] = useState<{ hero: Hero; isNew: boolean } | null>(null);
   const blank = (): Hero => ({ id: uid(), name: "", image: "", spellName: "", spellText: "", notes: "", hp: 5 });
   const save = () => {
@@ -28,22 +28,22 @@ export function Heroes() {
     <div className="page">
       <div className="page-head">
         <h1>🦸 Héros</h1>
-        <button className="btn primary big" onClick={() => setEdit({ hero: blank(), isNew: true })}>＋ Nouveau héros</button>
+        {canEdit && <button className="btn primary big" onClick={() => setEdit({ hero: blank(), isNew: true })}>＋ Nouveau héros</button>}
       </div>
       <p className="muted">Chaque joueur tire (ou choisit) un héros au début de la partie. Chaque héros a un sort.</p>
       {data.heroes.length === 0 ? (
-        <Empty icon="🦸" title="Aucun héros pour l'instant"><p>Clique sur « Nouveau héros » pour créer le premier.</p></Empty>
+        <Empty icon="🦸" title="Aucun héros pour l'instant"><p>{canEdit ? "Clique sur « Nouveau héros » pour créer le premier." : "Rien à voir pour l'instant."}</p></Empty>
       ) : (
         <div className="card-grid">
           {data.heroes.map((h) => (
             <div key={h.id} className="card-slot">
               <HeroCardView hero={h} />
               {h.notes && <div className="slot-notes">📝 {h.notes}</div>}
-              <div className="slot-actions">
+              {canEdit && <div className="slot-actions">
                 <button className="btn" onClick={() => setEdit({ hero: { ...h }, isNew: false })}>✏️ Modifier</button>
                 <button className="btn" onClick={() => dup(h.id)}>📑 Dupliquer</button>
                 <button className="btn danger" onClick={() => del(h.id, h.name)}>🗑️</button>
-              </div>
+              </div>}
             </div>
           ))}
         </div>
