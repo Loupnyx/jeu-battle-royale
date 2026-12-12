@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { json, passwordOk, unauthorized } from "./_lib.js";
 
 const MAX = 3_000_000;
@@ -20,4 +20,18 @@ export async function POST(req: Request): Promise<Response> {
     cacheControlMaxAge: 31536000,
   });
   return json({ ok: true, url: blob.url });
+}
+
+/** Supprime une image envoyée (protégé par mot de passe). Corps : { "url": "..." } */
+export async function DELETE(req: Request): Promise<Response> {
+  if (!passwordOk(req)) return unauthorized();
+  let url = "";
+  try { url = String(((await req.json()) as { url?: unknown }).url ?? ""); } catch { /* ignore */ }
+  let u: URL;
+  try { u = new URL(url); } catch { return json({ error: "Adresse invalide." }, 400); }
+  if (!u.hostname.endsWith(".public.blob.vercel-storage.com") || !u.pathname.startsWith("/images/")) {
+    return json({ error: "Adresse non autorisée." }, 400);
+  }
+  await del(url);
+  return json({ ok: true });
 }

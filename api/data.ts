@@ -1,4 +1,4 @@
-import { BlobNotFoundError, head, put } from "@vercel/blob";
+import { BlobNotFoundError, del, head, put } from "@vercel/blob";
 import { json, passwordOk, unauthorized } from "./_lib.js";
 
 const PATH = "game/data.json";
@@ -51,4 +51,16 @@ export async function PUT(req: Request): Promise<Response> {
     cacheControlMaxAge: 60,
   });
   return json({ ok: true, updatedAt });
+}
+
+/** Efface les données du serveur (protégé par mot de passe). Non utilisé par l'interface. */
+export async function DELETE(req: Request): Promise<Response> {
+  if (!passwordOk(req)) return unauthorized();
+  try {
+    const h = await head(PATH);
+    await del(h.url);
+  } catch (e) {
+    if (!(e instanceof BlobNotFoundError)) return json({ error: "Erreur serveur." }, 500);
+  }
+  return json({ ok: true });
 }
