@@ -26,6 +26,18 @@ function validate(d: unknown): string | null {
   if ((o.tiles as unknown[]).length !== 24) return "Il faut exactement 24 tuiles.";
   if ((o.offCards as unknown[]).length > 1000 || (o.defCards as unknown[]).length > 1000 || (o.heroes as unknown[]).length > 500) return "Trop d'éléments.";
   if (typeof o.title !== "string" || typeof o.rules !== "string") return "Titre ou règles invalides.";
+  // Paquets : nouveaux champs copiesAttack / copiesDefense (entier ≥ 0), ou ancien champ copies (rétro-compatibilité).
+  for (const list of [o.offCards, o.defCards] as unknown[][]) {
+    for (const c of list) {
+      if (!c || typeof c !== "object") return "Carte invalide.";
+      const k = c as Record<string, unknown>;
+      for (const f of ["copiesAttack", "copiesDefense"]) {
+        const v = k[f];
+        if (v !== undefined && (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 999)) return "Nombre d'exemplaires invalide (" + f + ").";
+      }
+    }
+  }
+  if (o.deckTargets !== undefined && (typeof o.deckTargets !== "object" || o.deckTargets === null)) return "Objectifs de paquets invalides.";
   return null;
 }
 

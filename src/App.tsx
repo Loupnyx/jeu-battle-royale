@@ -7,10 +7,12 @@ import { Heroes } from "./pages/Heroes";
 import { Tiles } from "./pages/Tiles";
 import { Rules } from "./pages/Rules";
 import { Print } from "./pages/Print";
+import { Decks } from "./pages/Decks";
 
 const NAV = [
   { to: "/", label: "Accueil", icon: "🏠" },
   { to: "/cartes", label: "Cartes", icon: "🃏" },
+  { to: "/paquets", label: "Paquets", icon: "📚" },
   { to: "/heros", label: "Héros", icon: "🦸" },
   { to: "/tuiles", label: "Tuiles", icon: "🗺️" },
   { to: "/regles", label: "Règles", icon: "📜" },
@@ -84,7 +86,7 @@ export default function App() {
   const { data, exportData, importFile, saveError, lastExport, canEdit, logout, serverEmpty, localHasContent, sendLocalToServer, saveStatus, serverState } = useData();
   const file = useRef<HTMLInputElement>(null);
   const [showLogin, setShowLogin] = useState(false);
-  const page = route.startsWith("/cartes") ? <Cards /> : route.startsWith("/heros") ? <Heroes /> : route.startsWith("/tuiles") ? <Tiles /> : route.startsWith("/regles") ? <Rules /> : route.startsWith("/imprimer") ? <Print /> : <Home />;
+  const page = route.startsWith("/cartes") ? <Cards /> : route.startsWith("/paquets") ? <Decks /> : route.startsWith("/heros") ? <Heroes /> : route.startsWith("/tuiles") ? <Tiles /> : route.startsWith("/regles") ? <Rules /> : route.startsWith("/imprimer") ? <Print /> : <Home />;
   return (
     <div className="app">
       <header className="topbar no-print">

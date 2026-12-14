@@ -15,7 +15,10 @@ export interface OffCard {
   action: string;
   damage: number;
   type: WeaponType;
-  copies: number;
+  /** Exemplaires dans le paquet Attaque */
+  copiesAttack: number;
+  /** Exemplaires dans le paquet Défense */
+  copiesDefense: number;
 }
 export interface DefCard {
   id: string;
@@ -24,7 +27,8 @@ export interface DefCard {
   protection: number;
   blocks: WeaponType[];
   text: string;
-  copies: number;
+  copiesAttack: number;
+  copiesDefense: number;
 }
 export interface Hero {
   id: string;
@@ -43,6 +47,10 @@ export interface Tile {
   color: string;
   removed: boolean;
 }
+export type DeckKey = "attack" | "defense";
+export interface DeckTarget { total: number; offPct: number; }
+export interface DeckTargets { attack: DeckTarget; defense: DeckTarget; }
+
 export interface GameData {
   version: 1;
   title: string;
@@ -52,4 +60,6 @@ export interface GameData {
   heroes: Hero[];
   tiles: Tile[];
   rules: string;
+  /** Objectifs des paquets (optionnels) */
+  deckTargets: DeckTargets;
 }

@@ -1,4 +1,4 @@
-import type { GameData, Tile, OffCard, DefCard, Hero } from "./types";
+import type { GameData, Tile, OffCard, DefCard, Hero, DeckTargets } from "./types";
 
 export const uid = (): string =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -13,6 +13,7 @@ export const TILE_COLORS = [
 ];
 
 export const TILE_COUNT = 24;
+export const DEFAULT_TARGETS: DeckTargets = { attack: { total: 100, offPct: 70 }, defense: { total: 100, offPct: 30 } };
 export const BOARD_COLS = 6;
 
 export function defaultTiles(): Tile[] {
@@ -26,7 +27,7 @@ export function defaultTiles(): Tile[] {
   }));
 }
 
-export const DEFAULT_RULES = String.raw`# Règles du jeu
+const OLD_DEFAULT_RULES = String.raw`# Règles du jeu
 
 > 💡 Ce texte est entièrement modifiable : clique sur **Modifier** pour l'adapter à ton jeu. Les passages marqués « À préciser » sont des points que tu n'as pas encore fixés.
 
@@ -106,17 +107,55 @@ Chaque héros a un **nom**, une **image** et un **sort** (nom et description). I
 Il y a **24 tuiles**. Chaque tuile a un **décor** (nom et image) et un **effet** qui s'applique au joueur qui s'y trouve.
 `;
 
+
+export const DECK_SECTION = `## Les paquets de cartes
+
+Il existe **deux paquets de pioche** :
+
+- ⚔️ **Le paquet Attaque** : il contient **surtout des cartes offensives**. Exemple : 100 cartes, dont 70 offensives et 30 défensives.
+- 🛡️ **Le paquet Défense** : il contient **surtout des cartes défensives**. Exemple : 100 cartes, dont 30 offensives et 70 défensives.
+
+Chaque joueur pioche dans le paquet qui correspond à ce dont il a besoin : dans le **paquet Attaque** s'il veut attaquer, dans le **paquet Défense** s'il veut se protéger.
+
+**La défausse :** toutes les cartes utilisées pendant la partie vont dans **une seule défausse**, commune aux deux paquets.
+
+**Quand la pioche est vide :** dès que **l'un des deux paquets de pioche est vide**, **toutes les cartes de la défausse** retournent dans leur paquet respectif (chaque carte retourne dans le paquet d'où elle vient). Les **deux paquets sont ensuite mélangés**, et la partie continue avec les deux nouvelles pioches.`;
+
+/** Ancien texte par défaut (avant l'ajout des paquets). */
+export { OLD_DEFAULT_RULES };
+
+/** Texte des règles par défaut actuel (avec la section « Les paquets de cartes »). */
+export const DEFAULT_RULES = OLD_DEFAULT_RULES
+  .replace(
+    "- Préparez les cartes **offensives** et les cartes **défensives**. *À préciser : nombre de cartes en main au départ, pioche, défausse.*",
+    "- Préparez les deux paquets de cartes : le **paquet Attaque** et le **paquet Défense** (voir « Les paquets de cartes »). *À préciser : nombre de cartes en main au départ.*",
+  )
+  .replace("## 5. Types de cartes", DECK_SECTION + "\n\n## 5. Types de cartes");
+
+const norm = (s: string) => s.replace(/\r/g, "").replace(/\s+/g, " ").trim();
+
+/** Met à jour les règles stockées sans détruire un texte personnalisé. */
+export function migrateRules(rules: unknown): string {
+  if (typeof rules !== "string" || !rules.trim()) return DEFAULT_RULES;
+  if (rules === DEFAULT_RULES) return rules;
+  if (norm(rules) === norm(OLD_DEFAULT_RULES)) return DEFAULT_RULES;
+  if (/paquets? de cartes/i.test(rules)) return rules;
+  const m = /^#{1,3}[^\n]*types de cartes[^\n]*$/im.exec(rules);
+  if (m) return rules.slice(0, m.index) + DECK_SECTION + "\n\n" + rules.slice(m.index);
+  return rules.replace(/\s+$/, "") + "\n\n" + DECK_SECTION + "\n";
+}
+
 export function sampleCards(): { off: OffCard[]; def: DefCard[]; heroes: Hero[] } {
   return {
     off: [
-      { id: uid(), name: "Grenade", image: "", action: "Touche aussi les joueurs sur les tuiles voisines.", damage: 3, type: "explosif", copies: 1 },
-      { id: uid(), name: "Arc long", image: "", action: "Peut viser un joueur à 2 tuiles.", damage: 2, type: "distance", copies: 2 },
-      { id: uid(), name: "Pistolet", image: "", action: "Attaque rapide.", damage: 2, type: "feu", copies: 2 },
-      { id: uid(), name: "Épée", image: "", action: "Attaque un joueur sur la même tuile.", damage: 1, type: "corps", copies: 3 },
+      { id: uid(), name: "Grenade", image: "", action: "Touche aussi les joueurs sur les tuiles voisines.", damage: 3, type: "explosif", copiesAttack: 1, copiesDefense: 0 },
+      { id: uid(), name: "Arc long", image: "", action: "Peut viser un joueur à 2 tuiles.", damage: 2, type: "distance", copiesAttack: 2, copiesDefense: 1 },
+      { id: uid(), name: "Pistolet", image: "", action: "Attaque rapide.", damage: 2, type: "feu", copiesAttack: 2, copiesDefense: 1 },
+      { id: uid(), name: "Épée", image: "", action: "Attaque un joueur sur la même tuile.", damage: 1, type: "corps", copiesAttack: 3, copiesDefense: 1 },
     ],
     def: [
-      { id: uid(), name: "Bouclier", image: "", protection: 2, blocks: ["corps", "distance"], text: "", copies: 2 },
-      { id: uid(), name: "Gilet pare-balles", image: "", protection: 3, blocks: ["feu"], text: "", copies: 2 },
+      { id: uid(), name: "Bouclier", image: "", protection: 2, blocks: ["corps", "distance"], text: "", copiesAttack: 1, copiesDefense: 2 },
+      { id: uid(), name: "Gilet pare-balles", image: "", protection: 3, blocks: ["feu"], text: "", copiesAttack: 1, copiesDefense: 2 },
     ],
     heroes: [
       { id: uid(), name: "Le Rôdeur", image: "", spellName: "Camouflage", spellText: "Une fois par partie, esquive une attaque.", notes: "", hp: 5 },
@@ -136,6 +175,7 @@ export function defaultData(): GameData {
     heroes: [],
     tiles: defaultTiles(),
     rules: DEFAULT_RULES,
+    deckTargets: { attack: { ...DEFAULT_TARGETS.attack }, defense: { ...DEFAULT_TARGETS.defense } },
   };
 }
 
@@ -143,6 +183,18 @@ const str = (v: unknown, d = ""): string => (typeof v === "string" ? v : d);
 const num = (v: unknown, d: number): number => (typeof v === "number" && isFinite(v) ? v : d);
 const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const TYPE_SET = ["explosif", "distance", "feu", "corps"];
+const cnt = (v: unknown, d: number): number => Math.max(0, Math.min(999, Math.round(num(v, d))));
+/** Répartition d'une carte dans les paquets. Ancien champ « copies » → paquet naturel. */
+function deckCounts(c: Record<string, unknown>, natural: "attack" | "defense"): { copiesAttack: number; copiesDefense: number } {
+  const hasNew = typeof c.copiesAttack === "number" || typeof c.copiesDefense === "number";
+  if (hasNew) return { copiesAttack: cnt(c.copiesAttack, 0), copiesDefense: cnt(c.copiesDefense, 0) };
+  const old = cnt(c.copies, 1);
+  return natural === "attack" ? { copiesAttack: old, copiesDefense: 0 } : { copiesAttack: 0, copiesDefense: old };
+}
+function target(v: unknown, def: { total: number; offPct: number }) {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  return { total: Math.max(1, Math.min(1000, Math.round(num(o.total, def.total)))), offPct: Math.max(0, Math.min(100, Math.round(num(o.offPct, def.offPct)))) };
+}
 
 /** Accepte n'importe quel JSON et le transforme en données valides. */
 export function normalize(raw: unknown): GameData {
@@ -174,7 +226,7 @@ export function normalize(raw: unknown): GameData {
       action: str(c.action),
       damage: num(c.damage, 1),
       type: (TYPE_SET.includes(str(c.type)) ? c.type : "corps") as OffCard["type"],
-      copies: Math.max(1, num(c.copies, 1)),
+      ...deckCounts(c, "attack"),
     })),
     defCards: arr<Record<string, unknown>>(r.defCards).map((c) => ({
       id: str(c.id) || uid(),
@@ -183,7 +235,7 @@ export function normalize(raw: unknown): GameData {
       protection: num(c.protection, 1),
       blocks: arr<string>(c.blocks).filter((b) => TYPE_SET.includes(b)) as DefCard["blocks"],
       text: str(c.text),
-      copies: Math.max(1, num(c.copies, 1)),
+      ...deckCounts(c, "defense"),
     })),
     heroes: arr<Record<string, unknown>>(r.heroes).map((h) => ({
       id: str(h.id) || uid(),
@@ -195,6 +247,10 @@ export function normalize(raw: unknown): GameData {
       hp: num(h.hp, 5),
     })),
     tiles,
-    rules: typeof r.rules === "string" && r.rules.trim() ? r.rules : base.rules,
+    rules: migrateRules(r.rules),
+    deckTargets: {
+      attack: target((r.deckTargets && typeof r.deckTargets === "object" ? (r.deckTargets as Record<string, unknown>) : {}).attack, DEFAULT_TARGETS.attack),
+      defense: target((r.deckTargets && typeof r.deckTargets === "object" ? (r.deckTargets as Record<string, unknown>) : {}).defense, DEFAULT_TARGETS.defense),
+    },
   };
 }

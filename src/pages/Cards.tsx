@@ -3,7 +3,7 @@ import { useData } from "../store";
 import { uid } from "../data";
 import { TYPES, TYPE_KEYS } from "../types";
 import type { DefCard, OffCard, WeaponType } from "../types";
-import { DefCardView, OffCardView } from "../cardviews";
+import { DeckBadge, DefCardView, OffCardView } from "../cardviews";
 import { Empty, Field, ImageField, Modal, NumberField, TypeMulti, TypePicker } from "../ui";
 
 type Edit = { kind: "off"; card: OffCard; isNew: boolean } | { kind: "def"; card: DefCard; isNew: boolean };
@@ -15,8 +15,8 @@ export function Cards() {
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<Edit | null>(null);
 
-  const newOff = (): OffCard => ({ id: uid(), name: "", image: "", action: "", damage: 1, type: filter === "all" ? "corps" : filter, copies: 1 });
-  const newDef = (): DefCard => ({ id: uid(), name: "", image: "", protection: 1, blocks: filter === "all" ? [] : [filter], text: "", copies: 1 });
+  const newOff = (): OffCard => ({ id: uid(), name: "", image: "", action: "", damage: 1, type: filter === "all" ? "corps" : filter, copiesAttack: 1, copiesDefense: 0 });
+  const newDef = (): DefCard => ({ id: uid(), name: "", image: "", protection: 1, blocks: filter === "all" ? [] : [filter], text: "", copiesAttack: 0, copiesDefense: 1 });
 
   const offs = useMemo(() => data.offCards.filter((c) => (filter === "all" || c.type === filter) && c.name.toLowerCase().includes(q.toLowerCase())), [data.offCards, filter, q]);
   const defs = useMemo(() => data.defCards.filter((c) => (filter === "all" || c.blocks.includes(filter)) && c.name.toLowerCase().includes(q.toLowerCase())), [data.defCards, filter, q]);
@@ -87,6 +87,7 @@ export function Cards() {
             ? offs.map((c) => (
                 <div key={c.id} className="card-slot">
                   <OffCardView card={c} />
+                  <DeckBadge card={c} />
                   {canEdit && <div className="slot-actions">
                     <button className="btn" onClick={() => setEdit({ kind: "off", card: { ...c }, isNew: false })}>✏️ Modifier</button>
                     <button className="btn" onClick={() => dup("off", c.id)}>📑 Dupliquer</button>
@@ -97,6 +98,7 @@ export function Cards() {
             : defs.map((c) => (
                 <div key={c.id} className="card-slot">
                   <DefCardView card={c} />
+                  <DeckBadge card={c} />
                   {canEdit && <div className="slot-actions">
                     <button className="btn" onClick={() => setEdit({ kind: "def", card: { ...c, blocks: [...c.blocks] }, isNew: false })}>✏️ Modifier</button>
                     <button className="btn" onClick={() => dup("def", c.id)}>📑 Dupliquer</button>
@@ -120,7 +122,14 @@ export function Cards() {
                     <textarea rows={3} value={edit.card.action} onChange={(e) => setEdit({ ...edit, card: { ...edit.card, action: e.target.value } })} />
                   </Field>
                   <ImageField value={edit.card.image} onChange={(v) => setEdit({ ...edit, card: { ...edit.card, image: v } })} />
-                  <NumberField label="Nombre d'exemplaires" min={1} max={20} value={edit.card.copies} hint="Sert pour l'impression : combien de fois imprimer cette carte." onChange={(n) => setEdit({ ...edit, card: { ...edit.card, copies: n } })} />
+                  <div className="deck-fields">
+                    <span className="field-label">Dans quel(s) paquet(s) va cette carte ?</span>
+                    <div className="deck-fields-row">
+                      <NumberField label="⚔️ Exemplaires dans le paquet Attaque" min={0} max={99} value={edit.card.copiesAttack} onChange={(n) => setEdit({ ...edit, card: { ...edit.card, copiesAttack: n } })} />
+                      <NumberField label="🛡️ Exemplaires dans le paquet Défense" min={0} max={99} value={edit.card.copiesDefense} onChange={(n) => setEdit({ ...edit, card: { ...edit.card, copiesDefense: n } })} />
+                    </div>
+                    <span className="field-hint">Mets 0 si la carte ne va pas dans ce paquet. Une carte peut être dans un seul paquet ou dans les deux.</span>
+                  </div>
                 </>
               ) : (
                 <>
@@ -129,13 +138,21 @@ export function Cards() {
                   <TypeMulti value={edit.card.blocks} onChange={(b) => setEdit({ ...edit, card: { ...edit.card, blocks: b } })} />
                   <Field label="Texte (facultatif)"><textarea rows={2} value={edit.card.text} onChange={(e) => setEdit({ ...edit, card: { ...edit.card, text: e.target.value } })} /></Field>
                   <ImageField value={edit.card.image} onChange={(v) => setEdit({ ...edit, card: { ...edit.card, image: v } })} />
-                  <NumberField label="Nombre d'exemplaires" min={1} max={20} value={edit.card.copies} hint="Sert pour l'impression : combien de fois imprimer cette carte." onChange={(n) => setEdit({ ...edit, card: { ...edit.card, copies: n } })} />
+                  <div className="deck-fields">
+                    <span className="field-label">Dans quel(s) paquet(s) va cette carte ?</span>
+                    <div className="deck-fields-row">
+                      <NumberField label="⚔️ Exemplaires dans le paquet Attaque" min={0} max={99} value={edit.card.copiesAttack} onChange={(n) => setEdit({ ...edit, card: { ...edit.card, copiesAttack: n } })} />
+                      <NumberField label="🛡️ Exemplaires dans le paquet Défense" min={0} max={99} value={edit.card.copiesDefense} onChange={(n) => setEdit({ ...edit, card: { ...edit.card, copiesDefense: n } })} />
+                    </div>
+                    <span className="field-hint">Mets 0 si la carte ne va pas dans ce paquet. Une carte peut être dans un seul paquet ou dans les deux.</span>
+                  </div>
                 </>
               )}
             </div>
             <div className="editor-preview">
               <div className="preview-label">Aperçu en direct</div>
               {edit.kind === "off" ? <OffCardView card={edit.card} /> : <DefCardView card={edit.card} />}
+              <DeckBadge card={edit.card} />
             </div>
           </div>
           <div className="modal-foot">
